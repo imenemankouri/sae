@@ -1,1 +1,2 @@
-# fichier - liste des outils à installer
+flask
+mysql-connector-python
