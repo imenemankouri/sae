@@ -13,6 +13,11 @@ def lecture_json():
             return jsonify({"erreur": nom + " : champ manquant"}), 400
     if not isinstance(lecture_avis['utile'], bool):
         return jsonify({"erreur": " utile doit être un boolean"}), 400
-    return jsonify(lecture_avis)
 
+    identifiants = ['id_contenu', 'id_emotion']
+    for nb_id in identifiants:
+        if not isinstance(lecture_avis[nb_id], int) or isinstance(lecture_avis[nb_id],bool ):
+            return jsonify({"erreur" : "l'identifiant n'est pas un entier"}), 400
+
+    return jsonify(lecture_avis)
 
