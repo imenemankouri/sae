@@ -19,5 +19,7 @@ def lecture_json():
         if not isinstance(lecture_avis[nb_id], int) or isinstance(lecture_avis[nb_id],bool ):
             return jsonify({"erreur" : "l'identifiant n'est pas un entier"}), 400
 
+    if not isinstance(lecture_avis['id_anonyme'], str) or len(lecture_avis['id_anonyme']) == 0 :
+        return jsonify({"erreur": "l'identifiant n'est pas valide"}), 400
     return jsonify(lecture_avis)
 
