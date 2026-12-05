@@ -7,7 +7,7 @@ INSERT INTO Emotion (id_emotion, emotion) VALUES
 (2, 'Triste'),
 (3, 'Fatigue'),
 (4, 'Demotive'),
-(5, 'Enerve'),
+(5, 'En colere'),
 (6, 'Surexcite');
 
 INSERT INTO Tag (id_tag, tag) VALUES
@@ -25,6 +25,12 @@ INSERT INTO Tag (id_tag, tag) VALUES
 (12, 'joyeux'),
 (13, 'drole'),
 (14, 'mignon');
+
+INSERT INTO Activite (id_activite, activite) VALUES
+(1, 'Coder'),
+(2, 'Pause'),
+(3, 'Reviser'),
+(4, 'Preparer un examen');
 
 INSERT INTO Contenus (id_contenu, titre, type, url, source, texte) VALUES
 (1, 'Motivation', 'texte', NULL, 'Equipe MoodAligner', 'La motivation vient en agissant, rarement avant.'),
