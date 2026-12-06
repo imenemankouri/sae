@@ -3,12 +3,14 @@
 #importer outils flask 
 from flask import Blueprint, request, jsonify
 from src.connexion import ecrire
+import mysql.connector
 
 bp = Blueprint("retour", __name__)
 
 
 @bp.route("/api/avis", methods=["POST"])
 def lecture_json():
+    # lit les données provenant de l'avis envoyé par la page (commande curl )
     lecture_avis = request.get_json()
     noms_colonnes = ["id_contenu", "id_emotion", "utile", "id_anonyme"]
     for nom in noms_colonnes:
@@ -24,11 +26,15 @@ def lecture_json():
 
     if not isinstance(lecture_avis['id_anonyme'], str) or len(lecture_avis['id_anonyme']) == 0 :
         return jsonify({"erreur": "l'identifiant n'est pas valide"}), 400
-    enregistre_avis(lecture_avis)
-    return jsonify({ "ok": True }), 201
+    try :
+        enregistre_avis(lecture_avis)
+        return jsonify({ "ok": True }), 201
+    except mysql.connector.IntegrityError:
+        return jsonify({"erreur" : "l'identifiant contenu/emotion ne peux pas être ajouté à la base"}),400
 
 
 def enregistre_avis(avis):
     requete = "INSERT INTO Avis(utile, id_anonyme, id_contenu, id_emotion) VALUES ( %s, %s, %s,%s)"
     param = (avis['utile'], avis['id_anonyme'], avis['id_contenu'], avis['id_emotion'])
     ecrire(requete, param)
+
