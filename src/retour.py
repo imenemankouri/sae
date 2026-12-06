@@ -2,7 +2,10 @@
 
 #importer outils flask 
 from flask import Blueprint, request, jsonify
+from src.connexion import ecrire
+
 bp = Blueprint("retour", __name__)
+
 
 @bp.route("/api/avis", methods=["POST"])
 def lecture_json():
@@ -21,5 +24,11 @@ def lecture_json():
 
     if not isinstance(lecture_avis['id_anonyme'], str) or len(lecture_avis['id_anonyme']) == 0 :
         return jsonify({"erreur": "l'identifiant n'est pas valide"}), 400
-    return jsonify(lecture_avis)
+    enregistre_avis(lecture_avis)
+    return jsonify({ "ok": True }), 201
 
+
+def enregistre_avis(avis):
+    requete = "INSERT INTO Avis(utile, id_anonyme, id_contenu, id_emotion) VALUES ( %s, %s, %s,%s)"
+    param = (avis['utile'], avis['id_anonyme'], avis['id_contenu'], avis['id_emotion'])
+    ecrire(requete, param)
