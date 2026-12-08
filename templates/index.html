@@ -28,29 +28,29 @@
                 <h2>Comment te sens-tu aujourd'hui ?</h2>
                 <p>Prends ton temps pour identifier ton émotion. Choisis celle qui correspond le mieux à ce que tu ressens.</p>
                 <div id="liste-emotions">
-                    <button type="button" class="carte-emotion stress">
-                        <img src="stress.png" alt="">
+                    <button type="button" class="carte-emotion stress" data-id-emotion="1">
+                        <img src="stress.png" alt="Image Stress">
                         <span>Stress</span>
                     </button>
-                    <button type="button" class="carte-emotion joie">
-                        <img src="joie.png" alt="">
-                        <span>Joie</span>
-                    </button>
-                    <button type="button" class="carte-emotion triste">
-                        <img src="triste.png" alt="">
+                    <button type="button" class="carte-emotion triste" data-id-emotion="2">
+                        <img src="triste.png" alt="Image Tristesse">
                         <span>Tristesse</span>
                     </button>
-                    <button type="button" class="carte-emotion colere">
-                        <img src="colere.png" alt="">
-                        <span>Colère</span>
+                    <button type="button" class="carte-emotion fatigue" data-id-emotion="3">
+                        <img src="fatigue.png" alt="Image Fatigué">
+                        <span>Fatigué</span>
                     </button>
-                    <button type="button" class="carte-emotion enthousiasme">
-                        <img src="enthousiasme.png" alt="">
-                        <span>Enthousiasme</span>
+                    <button type="button" class="carte-emotion demotive" data-id-emotion="4">
+                        <img src="demotive.png" alt="Image Démotivé">
+                        <span>Démotivé</span>
                     </button>
-                    <button type="button" class="carte-emotion amusement">
-                        <img src="amusement.png" alt="">
-                        <span>Amusement</span>
+                    <button type="button" class="carte-emotion enerve" data-id-emotion="5">
+                        <img src="enerve.png" alt="Image Énervé">
+                        <span> Énervé</span>
+                    </button>
+                    <button type="button" class="carte-emotion surexcite" data-id-emotion="6">
+                        <img src="surexcite.png" alt="Image Surexcité">
+                        <span>Surexcité</span>
                     </button>
                 </div>
                 <button type="button" id="continuer">
@@ -61,20 +61,20 @@
                 <h2>Qu'aimerais-tu faire aujourd'hui ?</h2>
                 <p>Choisis l'activité qui correspond à tes envies du moment</p> 
                 <div id="liste-activites"> 
-                    <button type="button" class="carte-activite coder">
-                        <img src="coder.png" alt="">
+                    <button type="button" class="carte-activite coder" data-id-activite="1">
+                        <img src="coder.png" alt="Image coder">
                         <span>Coder</span>
                     </button>
-                    <button type="button" class="carte-activite pause">
-                        <img src="pause.png" alt="">
+                    <button type="button" class="carte-activite pause" data-id-activite="2">
+                        <img src="pause.png" alt="Image Pause">
                         <span>Pause</span>
                     </button>
-                    <button type="button" class="carte-activite reviser">
-                        <img src="reviser.png" alt="">
+                    <button type="button" class="carte-activite reviser" data-id-activite="3">
+                        <img src="reviser.png" alt="Image Réviser">
                         <span>Réviser</span>
                     </button>
-                    <button type="button" class="carte-activite examen">
-                        <img src="examen.png" alt="">
+                    <button type="button" class="carte-activite examen" data-id-activite="4">
+                        <img src="examen.png" alt="Image Examen">
                         <span>Préparer un examen</span>
                     </button>
                 </div>
@@ -87,7 +87,7 @@
                 <p>En fonction de ton émotion et de ton activité, 
                    découvre des contenus qui pourraient t'aider à te sentir mieux.</p>
                 <div id="liste-recommandations">
-                    <article class="carte-recommandation">
+                    <article class="carte-recommandation" data-id-contenu="" data-id-emotion="">
                         <span class="type-contenu">
                             <!--Type de la recommandation-->
                         </span>
@@ -106,9 +106,6 @@
                             <button type="button" class="bouton-pas-utile">
                                 <span>Pas utile</span>
                             </button>
-                            <button type="button" class="bouton-favoris">
-                                <span>Ajouter aux favoris</span>
-                            </button>   
                         </div>
                     </article>
                 </div>
@@ -156,5 +153,10 @@
             </div>
             <small>MoodAligner - Projet SAE</small>
         </footer>
+        <script src="{{ url_for('static', filename='js/emotion.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/lecteurs.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/preferences.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/resultats.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/retour.js') }}"></script>
     </body>
 </html>
