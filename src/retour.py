@@ -11,9 +11,12 @@ bp = Blueprint("retour", __name__)
 @bp.route("/api/avis", methods=["POST"])
 def lecture_json():
     # lit les données provenant de l'avis envoyé par la page (commande curl )
-    lecture_avis = request.get_json()
+    lecture_avis = request.get_json(silent=True)
     noms_colonnes = ["id_contenu", "id_emotion", "utile", "id_anonyme"]
-    #verification que l'avis contient tout les champs 
+    # Verifier que lecture_avis est un dictionnaire
+    if not isinstance(lecture_avis, dict):
+        return jsonify({"erreur" :"le contenu de la requete doit être un dictionnaire"}), 400
+    #verification que l'avis contient tous les champs 
     for nom in noms_colonnes:
         if nom not in lecture_avis:
             return jsonify({"erreur": nom + " : champ manquant"}), 400
@@ -28,6 +31,8 @@ def lecture_json():
             return jsonify({"erreur" : "l'identifiant n'est pas un entier"}), 400
     if not isinstance(lecture_avis['id_anonyme'], str) or len(lecture_avis['id_anonyme']) == 0 :
         return jsonify({"erreur": "l'identifiant n'est pas valide"}), 400
+    if len(lecture_avis['id_anonyme']) > 50 :
+        return jsonify({"erreur": "L'identifiant est trop grand (>50 carac)"}), 400
     
     # verification que l'identifiant contenu ou emotion existe dans la base 
     try :
