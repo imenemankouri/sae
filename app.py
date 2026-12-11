@@ -11,8 +11,9 @@ app = Flask(__name__)
 # Routes des autres fichiers : décommenter sa ligne quand son fichier a un bp
 from src.retour import bp as bp_retour
 app.register_blueprint(bp_retour)
-# from src.recommandation import bp as bp_recommandation
-# app.register_blueprint(bp_recommandation)
+
+from src.recommandation import bp as bp_recommandation
+app.register_blueprint(bp_recommandation)
 # from src.favoris import bp as bp_favoris
 # app.register_blueprint(bp_favoris)
 

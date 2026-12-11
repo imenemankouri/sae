@@ -1,56 +1,118 @@
-poids_par_emotion = {
-    "stressé":    {"calme": 5, "relaxant": 4, "motivant": 2},
-    "triste":     {"joyeux": 5, "positif": 4, "calme": 2},
-    "fatigué":    {"énergique": 4, "positif": 3, "relaxant": 3},
-    "démotivé":   {"motivant": 5, "positif": 4, "énergique": 3},
-    "en colère":  {"calme": 5, "relaxant": 4, "rassurant": 3},
-    "surexcité":  {"calme": 5, "relaxant": 4, "rassurant": 2}
+from src.connexion import lire
+from flask import Blueprint, request, jsonify
+
+bp = Blueprint("recommandation", __name__)
+
+# Récupération des poids depuis la base de données
+
+poids_par_emotion = {}
+poids_par_activite = {}
+
+# Correspondance entre les noms de la BDD et ceux de l'algorithme
+noms_emotions = {
+    "Stresse": "stressé",
+    "Triste": "triste",
+    "Fatigue": "fatigué",
+    "Demotive": "démotivé",
+    "En colere": "en colère",
+    "Surexcite": "surexcité"
 }
 
-poids_par_activite = {
-    "réviser":          {"concentration": 5, "calme": 4, "motivant": 3},
-    "coder":            {"concentration": 5, "calme": 3, "énergique": 2},
-    "passer un examen": {"calme": 5, "rassurant": 4, "motivant": 2},
-    "faire une pause":  {"calme": 3, "relaxant": 5, "motivant": 1}
+noms_activites = {
+    "Reviser": "réviser",
+    "Coder": "coder",
+    "Preparer un examen": "passer un examen",
+    "Pause": "faire une pause"
 }
 
-contenus = [
-    {"id": 1, "titre": "Musique douce", "type": "audio",
-     "tags": ["calme", "relaxant"], "avis": []},
-    {"id": 2, "titre": "Vidéo de motivation", "type": "video",
-     "tags": ["motivant", "positif"], "avis": []},
-    {"id": 3, "titre": "Image de paysage", "type": "image",
-     "tags": ["calme", "nature"], "avis": []},
-    {"id": 4, "titre": "Texte de relaxation", "type": "texte",
-     "tags": ["relaxant", "calme"], "avis": []},
-    {"id": 5, "titre": "Vidéo de sport", "type": "video",
-     "tags": ["énergique", "motivant"], "avis": []},
-    {"id": 6, "titre": "Podcast apaisant", "type": "audio",
-     "tags": ["relaxant"], "avis": []},
-    {"id": 7, "titre": "Conseils de respiration", "type": "texte",
-     "tags": ["calme"], "avis": []},
-    {"id": 8, "titre": "Podcast de motivation", "type": "audio",
-     "tags": ["motivant"], "avis": []},
-    {"id": 9, "titre": "Texte positif", "type": "texte",
-     "tags": ["motivant"], "avis": []},
-    {"id": 10, "titre": "Playlist de concentration", "type": "audio",
-     "tags": ["concentration", "calme"], "avis": []},
-    {"id": 11, "titre": "Vidéo drôle d'animaux", "type": "video",
-     "tags": ["joyeux", "positif"], "avis": []},
-    {"id": 12, "titre": "Citation d'encouragement", "type": "texte",
-     "tags": ["motivant", "rassurant"], "avis": []},
-    {"id": 13, "titre": "Séance d'étirements", "type": "video",
-     "tags": ["relaxant", "énergique"], "avis": []},
-    {"id": 14, "titre": "Photo de lever de soleil", "type": "image",
-     "tags": ["positif", "calme"], "avis": []},
-    {"id": 15, "titre": "Musique énergique", "type": "audio",
-     "tags": ["énergique", "joyeux"], "avis": []},
-    {"id": 16, "titre": "Conseils pour l'examen", "type": "texte",
-     "tags": ["rassurant", "calme"], "avis": []},
-    {"id": 17, "titre": "Méditation guidée", "type": "audio",
-     "tags": ["relaxant", "rassurant"], "avis": []}
-]
+# Poids des émotions
+emotions = lire("SELECT id_emotion, emotion FROM Emotion")
 
+for emotion in emotions:
+    poids = lire("""
+        SELECT Tag.tag, Rechercher.poids
+        FROM Rechercher
+        JOIN Tag ON Rechercher.id_tag = Tag.id_tag
+        WHERE Rechercher.id_emotion = %s
+    """, (emotion["id_emotion"],))
+
+    nom = noms_emotions.get(emotion["emotion"], emotion["emotion"].lower())
+
+    poids_par_emotion[nom] = {
+        ligne["tag"]: ligne["poids"] for ligne in poids
+    }
+
+# Poids des activités
+activites = lire("SELECT id_activite, activite FROM Activite")
+
+for activite in activites:
+    poids = lire("""
+        SELECT Tag.tag, Correspondre.poids
+        FROM Correspondre
+        JOIN Tag ON Correspondre.id_tag = Tag.id_tag
+        WHERE Correspondre.id_activite = %s
+    """, (activite["id_activite"],))
+
+    nom = noms_activites.get(activite["activite"],
+                             activite["activite"].lower())
+
+    poids_par_activite[nom] = {
+        ligne["tag"]: ligne["poids"] for ligne in poids
+    }
+
+
+# Récupération des vrais contenus
+contenus = lire("""
+    SELECT c.id_contenu AS id, c.titre, c.type,
+           c.url, c.texte, c.source, t.tag
+    FROM Contenus c
+    LEFT JOIN Posseder p ON c.id_contenu = p.id_contenu
+    LEFT JOIN Tag t ON p.id_tag = t.id_tag
+""")
+
+# Regroupement des tags par contenu
+contenus_bdd = {}
+
+for ligne in contenus:
+    identifiant = ligne["id"]
+
+    if identifiant not in contenus_bdd:
+        contenus_bdd[identifiant] = {
+            "id": identifiant,
+            "titre": ligne["titre"],
+            "type": ligne["type"],
+            "url": ligne["url"],
+            "texte": ligne["texte"],
+            "source": ligne["source"],
+            "tags": [],
+            "avis": []
+        }
+
+    if ligne["tag"] is not None:
+        contenus_bdd[identifiant]["tags"].append(ligne["tag"])
+
+contenus = list(contenus_bdd.values())
+
+
+# Récupération des vrais avis
+avis_bdd = lire("""
+    SELECT Avis.id_contenu, Emotion.emotion, Avis.utile
+    FROM Avis
+    JOIN Emotion ON Avis.id_emotion = Emotion.id_emotion
+""")
+
+for avis in avis_bdd:
+    identifiant = avis["id_contenu"]
+
+    if identifiant in contenus_bdd:
+        emotion = noms_emotions.get(
+            avis["emotion"],
+            avis["emotion"].lower()
+        )
+
+        valeur = "utile" if avis["utile"] == 1 else "pas_utile"
+
+        contenus_bdd[identifiant]["avis"].append((emotion, valeur))
 
 def calculer_scores(emotion, activite, types_autorises):
     if len(set(types_autorises)) < 2:
@@ -121,87 +183,72 @@ def selectionner_recommandations(resultats, contenus_deja_vus):
     recommandations.sort(key=lambda x: x["score"], reverse=True)
 
     return recommandations
+@bp.route("/api/recommandation", methods=["POST"])
+def obtenir_recommandations():
+    donnees = request.get_json()
 
-if __name__ == "__main__":
-    emotion_choisie = "stressé"
-    activite_choisie = "faire une pause"
-    types_autorises = ["audio", "texte"]
+    id_emotion = donnees.get("id_emotion")
+    id_activite = donnees.get("id_activite")
+    types = donnees.get("types", [])
+    deja_vus = donnees.get("deja_vus", [])
 
-    contenus_deja_vus = []
+    if not id_emotion:
+        return jsonify({"erreur": "Aucune émotion sélectionnée"}), 400
 
-    for contenu in contenus:
-        if contenu["id"] == 1:
-            contenu["avis"] = [("stressé", "utile")]
-        elif contenu["id"] == 4:
-            contenu["avis"] = [("stressé", "pas_utile")]
-        elif contenu["id"] == 6:
-            contenu["avis"] = [("triste", "utile")]
+    if not isinstance(types, list) or len(set(types)) < 2:
+        return jsonify({"erreur": "Choisis au moins deux types de contenus"}), 400
 
-    print("CHOIX DE L'ETUDIANT")
-    print("Emotion :", emotion_choisie)
-    print("Activite :", activite_choisie)
-    print("Medias autorises :", types_autorises)
-
-    resultats = calculer_scores(
-        emotion_choisie,
-        activite_choisie,
-        types_autorises
+    emotion_bdd = lire(
+        "SELECT emotion FROM Emotion WHERE id_emotion = %s",
+        (id_emotion,)
     )
 
-    musique = next(c for c in resultats if c["id"] == 1)
-    texte = next(c for c in resultats if c["id"] == 4)
-    podcast = next(c for c in resultats if c["id"] == 6)
+    if not emotion_bdd:
+        return jsonify({"erreur": "Émotion inconnue"}), 400
 
-    assert musique["score"] == 19
-    assert texte["score"] == 15
-    assert podcast["score"] == 9
+    emotion = noms_emotions.get(
+        emotion_bdd[0]["emotion"],
+        emotion_bdd[0]["emotion"].lower()
+    )
 
-    contenus_positifs = [c for c in resultats if c["score"] > 0]
-    types_disponibles = {c["type"] for c in contenus_positifs}
+    activite = ""
 
-    numero = 0
-
-    while True:
-        recommandations = selectionner_recommandations(
-            resultats,
-            contenus_deja_vus
+    if id_activite:
+        activite_bdd = lire(
+            "SELECT activite FROM Activite WHERE id_activite = %s",
+            (id_activite,)
         )
 
-        if recommandations == []:
-            break
+        if not activite_bdd:
+            return jsonify({"erreur": "Activité inconnue"}), 400
 
-        numero += 1
-        print("\nGENERATION", numero)
+        activite = noms_activites.get(
+            activite_bdd[0]["activite"],
+            activite_bdd[0]["activite"].lower()
+        )
 
-        for contenu in recommandations:
-            print(
-                contenu["titre"],
-                "| Type :", contenu["type"],
-                "| Score :", contenu["score"]
-            )
+    resultats = calculer_scores(emotion, activite, types)
 
-        assert len(recommandations) <= 4
+    recommandations = selectionner_recommandations(
+        resultats, deja_vus
+    )
 
-        assert all(c["type"] in types_autorises for c in recommandations)
-        assert all(c["score"] > 0 for c in recommandations)
+    if not recommandations:
+        return jsonify({
+            "erreur": "Plus de contenus disponibles pour cette émotion"
+        }), 404
 
-        assert all(c["id"] not in contenus_deja_vus for c in recommandations)
-
-        scores = [c["score"] for c in recommandations]
-        assert scores == sorted(scores, reverse=True)
-
-        if numero == 1:
-            types_obtenus = {c["type"] for c in recommandations}
-            assert len(types_obtenus) >= 2 or len(types_disponibles) < 2
-
-        contenus_deja_vus.extend(c["id"] for c in recommandations)
-
-    assert sorted(contenus_deja_vus) == sorted(c["id"] for c in contenus_positifs)
-
-    print("\nAucun nouveau contenu disponible.")
-
-    assert calculer_scores("stressé", None, ["audio", "texte"]) != []
-    assert calculer_scores("stressé", "faire une pause", ["audio"]) == []
-    assert calculer_scores("inconnue", "coder", ["audio", "texte"]) == []
-
-    print("\nTous les tests sont terminés !")
+    return jsonify({
+        "contenus": [
+            {
+                "id_contenu": contenu["id"],
+                "titre": contenu["titre"],
+                "type": contenu["type"],
+                "url": contenu["url"],
+                "texte": contenu["texte"],
+                "source": contenu["source"],
+                "score": contenu["score"]
+            }
+            for contenu in recommandations
+        ]
+    })
