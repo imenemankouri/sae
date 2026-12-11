@@ -8,11 +8,13 @@ import mysql.connector
 # Sur mon PC (Fedora) j'ai un autre utilisateur, je le donne avec des variables d'environnement.
 UTILISATEUR = os.environ.get("MOODALIGNER_DB_USER", "root")
 MOT_DE_PASSE = os.environ.get("MOODALIGNER_DB_PASSWORD", "")
+# Si la base n'est pas sur la même machine (ex : Python dans WSL et XAMPP sous Windows), on donne son adresse IP
+HOTE = os.environ.get("MOODALIGNER_DB_HOST", "localhost")
 
 
 def obtenir_connexion():
     return mysql.connector.connect(
-        host="localhost",
+        host=HOTE,
         user=UTILISATEUR,
         password=MOT_DE_PASSE,
         database="moodaligner",
