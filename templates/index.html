@@ -1,1 +1,160 @@
-# Page d'accueil ( Imène )
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <title>MoodAligner</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+    <body>
+        <header>
+            <div id="logo">
+                <p>MoodAligner</p>
+            </div>
+            <nav>
+                <a href="#accueil">Accueil</a>
+                <a href="#favoris">Favoris</a>
+                <a href="#parametres">Paramètres</a>
+            </nav>
+        </header>
+        <main>
+            <section id="accueil">
+                <h1>Et si tu prenais un moment pour toi?</h1>
+                <p>MoodAligner est un espace pour mieux comprendre tes émotions et découvrir des contenus qui peuvent t'aider à les réguler.</p>
+                <img src="image.png" alt="">
+                <a href="#emotions">Explorer mes émotions</a> 
+            </section>
+            <section id="emotions">
+                <h2>Comment te sens-tu aujourd'hui ?</h2>
+                <p>Prends ton temps pour identifier ton émotion. Choisis celle qui correspond le mieux à ce que tu ressens.</p>
+                <div id="liste-emotions">
+                    <button type="button" class="carte-emotion stress">
+                        <img src="stress.png" alt="">
+                        <span>Stress</span>
+                    </button>
+                    <button type="button" class="carte-emotion joie">
+                        <img src="joie.png" alt="">
+                        <span>Joie</span>
+                    </button>
+                    <button type="button" class="carte-emotion triste">
+                        <img src="triste.png" alt="">
+                        <span>Tristesse</span>
+                    </button>
+                    <button type="button" class="carte-emotion colere">
+                        <img src="colere.png" alt="">
+                        <span>Colère</span>
+                    </button>
+                    <button type="button" class="carte-emotion enthousiasme">
+                        <img src="enthousiasme.png" alt="">
+                        <span>Enthousiasme</span>
+                    </button>
+                    <button type="button" class="carte-emotion amusement">
+                        <img src="amusement.png" alt="">
+                        <span>Amusement</span>
+                    </button>
+                </div>
+                <button type="button" id="continuer">
+                        <span>Continuer</span>
+                </button>
+            </section>
+            <section id="activites">
+                <h2>Qu'aimerais-tu faire aujourd'hui ?</h2>
+                <p>Choisis l'activité qui correspond à tes envies du moment</p> 
+                <div id="liste-activites"> 
+                    <button type="button" class="carte-activite coder">
+                        <img src="coder.png" alt="">
+                        <span>Coder</span>
+                    </button>
+                    <button type="button" class="carte-activite pause">
+                        <img src="pause.png" alt="">
+                        <span>Pause</span>
+                    </button>
+                    <button type="button" class="carte-activite reviser">
+                        <img src="reviser.png" alt="">
+                        <span>Réviser</span>
+                    </button>
+                    <button type="button" class="carte-activite examen">
+                        <img src="examen.png" alt="">
+                        <span>Préparer un examen</span>
+                    </button>
+                </div>
+                <button type="button" id="voir-recommandations">
+                    <span>Voir mes recommandations</span>
+                </button>
+            </section>
+            <section id="recommandations">
+                <h2>Voici quelques pistes pour t'accompagner</h2>
+                <p>En fonction de ton émotion et de ton activité, 
+                   découvre des contenus qui pourraient t'aider à te sentir mieux.</p>
+                <div id="liste-recommandations">
+                    <article class="carte-recommandation">
+                        <span class="type-contenu">
+                            <!--Type de la recommandation-->
+                        </span>
+                        <h3>
+                            <!--Titre récupéré depuis SQL-->
+                        </h3>
+                        <div class="contenu-media">
+                            <!--Contenu récupéré depuis SQL:
+                            <p> pour un texte;<img> pour une image;
+                            <audio controls> pour un audio;<video controls> pour une video-->
+                        </div>
+                        <div class="action-recommandation">
+                            <button type="button" class="bouton-utile">
+                                <span>Utile</span>
+                            </button>
+                            <button type="button" class="bouton-pas-utile">
+                                <span>Pas utile</span>
+                            </button>
+                            <button type="button" class="bouton-favoris">
+                                <span>Ajouter aux favoris</span>
+                            </button>   
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <section id="favoris">
+                <h2>Mes Favoris</h2>
+                <p>Voici toutes tes recommandations préférées.
+                    Tu peux retrouver et consulter tes contenus quand tu le souhaite.</p>
+                <div id="liste-favoris">
+                    <article class="carte-favoris">
+                     <span class="type-contenu">
+                        <!--Type de la recommandation-->
+                    </span>
+                    <h3>
+                        <!--Titre récupéré depuis SQL-->
+                    </h3>
+                    <div class="contenu-media">
+                        <!--Contenu récupéré depuis SQL:
+                        <p> pour un texte;<img> pour une image;
+                        <audio controls> pour un audio;<video controls> pour une video-->
+                    </div>
+                </article>
+                </div>  
+            </section>
+            <section id="parametres">
+                <h2>Paramètres</h2>
+                <h3>Apparence de l'application</h3>
+                <p>Personnalise ton espace selon tes préférences</p>
+                <input type="radio" id="clair" name="theme" value="clair">
+                <label for="clair">Thème Clair</label>
+                <input type="radio" id="sombre" name="theme" value="sombre">
+                <label for="sombre">Thème Sombre</label>
+            </section>
+        </main>
+        <footer>
+            <div id="titre-footer">
+               <h2>MoodAligner</h2>
+               <p>Un espace pour mieux comprendre ses émotions et prendre un moment pour soi.</p> 
+            </div>
+            <div id="retenir">
+                <!--Ajouter un icone pour le " à retenir"-->
+                <h3>À retenir</h3>
+                <p>MoodAligner est un outil d'accompagnement.
+                    Il ne remplace pas un suivi psychologique ou médical par un professionnel.</p>
+            </div>
+            <small>MoodAligner - Projet SAE</small>
+        </footer>
+    </body>
+</html>
