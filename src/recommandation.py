@@ -14,7 +14,7 @@ noms_emotions = {
     "Triste": "triste",
     "Fatigue": "fatigué",
     "Demotive": "démotivé",
-    "En colere": "en colère",
+    "Enerve": "en colère",
     "Surexcite": "surexcité"
 }
 
