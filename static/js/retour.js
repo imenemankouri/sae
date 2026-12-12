@@ -10,8 +10,7 @@ function idAnonyme(){
     return id;
 
 }
-//let fonct = idAnonyme();
-//console.log(fonct);
+
 let listeReco = document.getElementById("liste-recommandations");
 listeReco.addEventListener("click", (event)=>{
     let utile = event.target.closest(".bouton-utile");
@@ -19,9 +18,26 @@ listeReco.addEventListener("click", (event)=>{
     if (utile == null && pasUtile == null){
         return;
     }
+    // appel de lectureCarte 
+    let lire = lectureCarte(event.target);
+    console.log(lire);
     if ( utile != null){
         console.log("utile");
     } else {
         console.log("pas utile");
     }
 });
+
+function lectureCarte(ele){
+    let carte = ele.closest(".carte-recommandation");
+    let idContenu = carte.dataset.idContenu;
+    idContenu = Number(idContenu);
+    let idEmotion = carte.dataset.idEmotion;
+    idEmotion = Number(idEmotion);
+    const id = {"id_contenu": idContenu,"id_emotion": idEmotion};
+    return id;
+    
+}
+
+
+
