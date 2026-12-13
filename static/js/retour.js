@@ -31,7 +31,7 @@ listeReco.addEventListener("click", (event)=>{
         lire.utile = false;
     }
     // envoi de l'avis au serveur
-    envoyerAvis(lire);
+    envoyerAvis(lire, event.target);
 });
 
 // fonction qui lit et renvoie les ids de la carte cliquée
@@ -48,13 +48,26 @@ function lectureCarte(ele){
 }
 
 // Focntion qui envoie l'avis au serveur 
-async function envoyerAvis(avis){
-    let reponse = await fetch("/api/avis", {
+async function envoyerAvis(avis, clic){
+    let bouton = clic.closest('.action-recommandation');
+    try {
+        let reponse = await fetch("/api/avis", {
         method : "POST",
         // pour que retour.py comprenne que c'st du JSON
         headers : {"Content-Type": "application/json"},
         // convertir objet en txt JSON pour l'envoyer
         body : JSON.stringify(avis),
     });
-    console.log(reponse.status);
+    if (reponse.ok){
+        bouton.textContent = "Merci pour votre avis !"
+    } else {
+        let rep = await reponse.json();
+        bouton.textContent = rep.erreur;
+    }} catch(erreur){
+        bouton.textContent = "Impossible d'envoyer l'avis."
+    }
 }
+
+    
+    
+
