@@ -21,12 +21,16 @@ listeReco.addEventListener("click", (event)=>{
     }
     // appel de lectureCarte 
     let lire = lectureCarte(event.target);
-    
+    let idAno = idAnonyme();
+    lire.id_anonyme = idAno;
     if ( utile != null){
-        console.log("utile");
+        // avis utile true 
+        lire.utile = true;
     } else {
-        console.log("pas utile");
+        // sinon false 
+        lire.utile = false;
     }
+    console.log(lire);
 });
 
 // fonction qui lit et renvoie les ids de la carte qui cliquée
