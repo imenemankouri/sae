@@ -19,7 +19,7 @@ listeReco.addEventListener("click", (event)=>{
     if (utile == null && pasUtile == null){
         return;
     }
-    // appel de lectureCarte 
+    // on récupère les id de la carte cliquée
     let lire = lectureCarte(event.target);
     let idAno = idAnonyme();
     lire.id_anonyme = idAno;
@@ -30,10 +30,11 @@ listeReco.addEventListener("click", (event)=>{
         // sinon false 
         lire.utile = false;
     }
-    console.log(lire);
+    // envoi de l'avis au serveur
+    envoyerAvis(lire);
 });
 
-// fonction qui lit et renvoie les ids de la carte qui cliquée
+// fonction qui lit et renvoie les ids de la carte cliquée
 function lectureCarte(ele){
     let carte = ele.closest(".carte-recommandation");
     let idContenu = carte.dataset.idContenu;
@@ -46,5 +47,14 @@ function lectureCarte(ele){
     
 }
 
-
-
+// Focntion qui envoie l'avis au serveur 
+async function envoyerAvis(avis){
+    let reponse = await fetch("/api/avis", {
+        method : "POST",
+        // pour que retour.py comprenne que c'st du JSON
+        headers : {"Content-Type": "application/json"},
+        // convertir objet en txt JSON pour l'envoyer
+        body : JSON.stringify(avis),
+    });
+    console.log(reponse.status);
+}
